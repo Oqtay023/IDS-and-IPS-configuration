@@ -56,7 +56,7 @@ sudo ip route add 192.168.20.0/24 via 192.168.10.1
 
 Verify: `ping -c 3 192.168.20.10` from Kali.
 
-![Netplan config on Ubuntu](screenshots/01-netplan-config.png)
+![Netplan config on Ubuntu](screenshot/01-netplan-config.png)
 
 ## 2. IDS mode
 
@@ -69,7 +69,7 @@ sudo suricata -T -c /etc/suricata/suricata.yaml     # validate config
 sudo systemctl restart suricata
 ```
 
-![Suricata service running](screenshots/02-suricata-service-status.png)
+![Suricata service running](screenshot/02-suricata-service-status.png)
 
 Custom rules go in `/var/lib/suricata/rules/local.rules`, listed under `rule-files:` in `suricata.yaml`:
 
@@ -84,9 +84,9 @@ alert tcp any any -> $HOME_NET 445 (msg:"LAB POSSIBLE SMB PROBING"; flags:S; thr
 
 Starting with a single ICMP rule, then adding the rest:
 
-![First rule](screenshots/03-first-rule-icmp.png)
-![Rules file in nano](screenshots/04-local-rules-nano.png)
-![All six rules loaded](screenshots/05-local-rules-all-six.png)
+![First rule](screenshot/03-first-rule-icmp.png)
+![Rules file in nano](screenshot/04-local-rules-nano.png)
+![All six rules loaded](screenshot/05-local-rules-all-six.png)
 
 ### Attacks and results
 
@@ -103,16 +103,16 @@ Alerts are read from `/var/log/suricata/fast.log`.
 
 ICMP alerts (my rule 1000001 plus the stock ET/GPL ICMP rule):
 
-![ICMP alerts](screenshots/06-icmp-alerts-tail.png)
-![ICMP alerts filtered](screenshots/07-icmp-alerts-grep.png)
+![ICMP alerts](screenshot/06-icmp-alerts-tail.png)
+![ICMP alerts filtered](screenshot/07-icmp-alerts-grep.png)
 
 Alerts from every custom rule (SYN, NULL, XMAS scans, RDP, SMB):
 
-![All IDS alerts](screenshots/08-ids-alerts-all-rules.png)
+![All IDS alerts](screenshot/08-ids-alerts-all-rules.png)
 
 Scan from Kali in IDS mode (the target's ports show as filtered):
 
-![Nmap in IDS mode](screenshots/09-kali-nmap-ids-mode.png)
+![Nmap in IDS mode](screenshot/09-kali-nmap-ids-mode.png)
 
 ## 3. IPS mode
 
@@ -138,11 +138,11 @@ Result: an Nmap SYN scan from Kali was dropped, and `fast.log` shows `[Drop]` en
 
 Scan from Kali with IPS on:
 
-![Nmap in IPS mode](screenshots/10-kali-nmap-ips-mode.png)
+![Nmap in IPS mode](screenshot/10-kali-nmap-ips-mode.png)
 
 The attacker's output looks the same in both modes (ports show as filtered), so the proof of blocking is on the gateway. Suricata logs each dropped packet as `[Drop]`:
 
-![Drop logs](screenshots/11-ips-drop-logs.png)
+![Drop logs](screenshot/11-ips-drop-logs.png)
 
 To undo IPS mode: `sudo iptables -D FORWARD -j NFQUEUE --queue-num 0 --queue-bypass && sudo pkill suricata` (or reboot).
 
