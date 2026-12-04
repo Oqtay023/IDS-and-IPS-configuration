@@ -59,7 +59,7 @@ Verify: `ping -c 3 192.168.20.10` from Kali.
 ![Netplan config on Ubuntu](screenshot/01-netplan-config.png)
 
 ## 2. IDS mode
-We sed IDS mode and make it start at boot
+We set IDS mode and make it start at boot
 ```bash
 sudo apt update && sudo apt install -y suricata
 sudo suricata-update
