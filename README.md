@@ -59,13 +59,14 @@ Verify: `ping -c 3 192.168.20.10` from Kali.
 ![Netplan config on Ubuntu](screenshot/01-netplan-config.png)
 
 ## 2. IDS mode
-
+We sed IDS mode and make it start at boot
 ```bash
 sudo apt update && sudo apt install -y suricata
 sudo suricata-update
 sudo sed -i 's/interface: eth0/interface: enp0s3/' /etc/suricata/suricata.yaml
 # set HOME_NET: "[192.168.20.0/24]" in /etc/suricata/suricata.yaml
 sudo suricata -T -c /etc/suricata/suricata.yaml     # validate config
+sudo systemctl enable --now suricata
 sudo systemctl restart suricata
 ```
 
@@ -96,8 +97,8 @@ Starting with a single ICMP rule, then adding the rest:
 | `sudo nmap -sS -Pn -F 192.168.20.10` | 1000002 | Alert |
 | `sudo nmap -sN -Pn -F 192.168.20.10` | 1000003 | Alert |
 | `sudo nmap -sX -Pn -F 192.168.20.10` | 1000004 | Alert |
-| 8x `nc -zv -w1 192.168.20.10 3389` | 1000005 | Alert |
-| 8x `nc -zv -w1 192.168.20.10 445` | 1000006 | Alert |
+| 8x `sudo nmap -sS -p 3389 192.168.20.10` | 1000005 | Alert |
+| 8x `sudo nmap -sS -p 445192.168.20.10` | 1000006 | Alert |
 
 Alerts are read from `/var/log/suricata/fast.log`.
 
@@ -165,12 +166,4 @@ To undo IPS mode: `sudo iptables -D FORWARD -j NFQUEUE --queue-num 0 --queue-byp
 ## Limitations
 
 - Suricata only sees traffic that crosses the gateway. A host inside PROTECTED-NET can bypass it.
-- Rules match simple TCP flag patterns and thresholds; slow or unusual scans may evade them.
-- IPS mode is manual and does not survive a reboot (the iptables rule and the `-q 0` process are not persistent).
 
-## Next steps
-
-- Attack-test drop rules 1000013 to 1000016.
-- Make IPS mode persistent (systemd unit and saved iptables rules).
-- Add web attack rules and a slow-scan test (`nmap -T1`).
-- Ship `eve.json` to a SIEM (ELK or Wazuh) and map rules to MITRE ATT&CK.
